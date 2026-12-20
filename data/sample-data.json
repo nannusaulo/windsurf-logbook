@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "spots": [
+    {"id":"sp1","name":"Capo Mannu","timezone":"Europe/Rome","weatherConfig":null},
+    {"id":"sp2","name":"Funtana Meiga","timezone":"Europe/Rome","weatherConfig":null}
+  ],
+  "boards":[{"id":"b1","name":"Quatro Pyramid 87"},{"id":"b2","name":"Goya Quad 84 Haiku"}],
+  "sails":[{"id":"s1","name":"Ezzy 4.7 m²"},{"id":"s2","name":"Ezzy 4.2 m²"},{"id":"s3","name":"Ezzy 3.8 m²"}],
+  "outings":[
+    {"id":"o1","date":"2026-12-05","spotId":"sp1","type":"Wave","quality":5,"crowd":"Medio","note":"Bella onda, vento regolare e lunghe surfate.","sessions":[{"id":"ss1","start":"11:00","end":"14:00","boardId":"b1","sailId":"s1"}]},
+    {"id":"o2","date":"2026-12-10","spotId":"sp2","type":"Wave","quality":0,"crowd":"","note":"Vento insufficiente, viaggio a vuoto.","sessions":[]},
+    {"id":"o3","date":"2026-12-11","spotId":"sp2","type":"Wave","quality":4,"crowd":"Basso","note":"Vento in aumento nel pomeriggio; passaggio alla 3.8.","sessions":[{"id":"ss2","start":"10:00","end":"12:00","boardId":"b2","sailId":"s2"},{"id":"ss3","start":"14:00","end":"16:00","boardId":"b2","sailId":"s3"}]},
+    {"id":"o4","date":"2026-12-12","spotId":"sp2","type":"Wave","quality":3,"crowd":"Alto","note":"Condizioni irregolari, seconda sessione con tavola e vela più piccole.","sessions":[{"id":"ss4","start":"10:00","end":"12:00","boardId":"b1","sailId":"s1"},{"id":"ss5","start":"13:00","end":"14:00","boardId":"b2","sailId":"s2"}]}
+  ]
+}

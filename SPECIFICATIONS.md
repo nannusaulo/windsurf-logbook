@@ -1,0 +1,9 @@
+# Specifiche funzionali
+- Uscita per data e spot; stessa giornata in due spot = due registrazioni.
+- Qualità 1–5, 0 viaggio a vuoto (senza sessioni, fuori dal progressivo).
+- Tipo Wave o Flatwater; affollamento Basso/Medio/Alto facoltativo; commento facoltativo.
+- Sessioni multiple, ciascuna con tavola, vela e orari locali facoltativi; nessuna sovrapposizione.
+- Progressivo dinamico per anno, esclusi i viaggi a vuoto; a parità di data, ordinamento per ID nella v0.1.
+- Elenchi personalizzabili, protezione delle voci in uso.
+- In seguito: Supabase Auth + RLS, Storage privato per media, AI per revisione commenti (testo originale conservato), meteo per spot con configurazione JSONB e fonti distinte vento/onde, time zone IANA e serie orarie.
+- Frontend GitHub Pages; PWA e sincronizzazione da sviluppare. Importazione facoltativa da Notion.
