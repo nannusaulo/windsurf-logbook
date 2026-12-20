@@ -20,7 +20,16 @@
     </nav>
     <main id="main" aria-live="polite"><p class="loading">Caricamento del diario…</p></main>
   </div>
+  <dialog id="catalog-dialog" aria-labelledby="catalog-title">
+    <form id="catalog-form">
+      <h2 id="catalog-title">Aggiungi elemento</h2>
+      <label for="catalog-name">Nome</label>
+      <input id="catalog-name" maxlength="120" required autocomplete="off" placeholder="Inserisci il nome">
+      <p class="error" id="catalog-error" role="alert"></p>
+      <div class="form-actions"><button type="button" class="secondary" id="catalog-cancel">Annulla</button><button type="submit" class="primary">Aggiungi</button></div>
+    </form>
+  </dialog>
   <div id="toast" role="status" hidden></div>
-  <footer>Windsurf Logbook · v0.1 · archivio locale</footer>
+  <footer>Windsurf Logbook · v0.2 · archivio locale</footer>
 </body>
 </html>

@@ -7,3 +7,5 @@
 - Elenchi personalizzabili, protezione delle voci in uso.
 - In seguito: Supabase Auth + RLS, Storage privato per media, AI per revisione commenti (testo originale conservato), meteo per spot con configurazione JSONB e fonti distinte vento/onde, time zone IANA e serie orarie.
 - Frontend GitHub Pages; PWA e sincronizzazione da sviluppare. Importazione facoltativa da Notion.
+
+- Commento compatto a 3 righe, espandibile nel diario e in inserimento; aggiunta agli elenchi dai menu di selezione senza abbandonare la bozza.
