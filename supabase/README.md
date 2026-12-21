@@ -20,3 +20,13 @@ Questo schema è ancora da applicare e testare su un nuovo progetto. Il frontend
 Documentazione ufficiale:
 https://supabase.com/docs/guides/database/postgres/row-level-security
 https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
+
+## Versione 0.4 — collegamento
+- Sul progetto dove è già stato eseguito schema.sql, eseguire **solo** cloud-v04.sql in una nuova query del SQL Editor. Non rilanciare schema.sql. Lo script è una migrazione transazionale.
+- Authentication → Users → Add user → Create user (email/password; conferma email per l'utente di prova). Non usare la password del database. Creare due account distinti per il test; disabilitare signup pubblico nelle impostazioni Auth se si desidera solo accesso su invito.
+- Sostituire i file e usare lo stesso localhost; Impostazioni → Connetti a Supabase.
+- Al primo accesso scegliere archivio vuoto oppure copia esplicita dell'archivio locale; quest'ultimo non viene modificato. La copia comprende i dati eventualmente inventati.
+- Provare a registrare un'uscita nell'account A; disconnettersi, accedere con B e verificare che non compaia. Verificare anche la lettura/scrittura con account A da un altro browser. Non mettere dati reali prima di questi controlli.
+- La v0.4 usa l'SDK JavaScript Supabase da CDN (serve Internet). Le credenziali pubbliche sono in cloud-config.js. Non inserire chiavi segrete.
+- Salvataggio cloud online, non sincronizzazione offline; aggiorna dal cloud per recuperare modifiche altrui. Il numero di revisione blocca scritture simultanee tramite l'app. Non modificare le tabelle direttamente dal Dashboard mentre si usa l'app; il controllo revisioni non intercetta queste scritture. Poiché questa versione salva una fotografia completa dell'archivio, va riprogettata prima di aggiungere media con riferimenti esterni o un grande volume di dati.
+- Migrazione e frontend non sono stati verificati contro il progetto online; testare prima di pubblicare su GitHub Pages.

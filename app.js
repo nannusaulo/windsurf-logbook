@@ -1,5 +1,6 @@
 "use strict";
 const main=document.querySelector("#main");
+let storageMode="local",cloudBusy=false,displayName="",cloudProfileName="";
 let state, tab="diary", currentYear=String(new Date().getFullYear()), editing=null, draft=null, toastTimer;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -23,7 +24,13 @@ const heading=(title,desc,action="")=>`<div class="heading"><div><h1>${title}</h
 const years=()=>[...new Set([String(new Date().getFullYear()),...state.outings.map(o=>o.date.slice(0,4))])].sort().reverse();
 const yearSelect=()=>`<select id="year" aria-label="Anno">${years().map(y=>option(y,y,currentYear)).join("")}</select>`;
 function tell(message){const t=document.querySelector("#toast");t.textContent=message;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200)}
-async function persist(next){try{await LogbookDB.save(next);state=next;return true}catch(e){console.error(e);tell("Salvataggio non riuscito. Riprova.");return false}}
+async function persist(next){
+ if(cloudBusy)return false;
+ cloudBusy=true;
+ try{await (storageMode==="cloud"?CloudDB.save(next):LogbookDB.save(next));state=next;return true}
+ catch(e){console.error(e);tell(String(e.message).includes("LOGBOOK_CONFLICT")?"Archivio modificato da un altro dispositivo. Copia eventuali note non salvate e ricarica prima di riprovare.":"Salvataggio non riuscito. I dati precedenti sono conservati.");return false}
+ finally{cloudBusy=false}
+}
 function render(){document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("selected",b.dataset.tab===tab);if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(tab==="diary")diary();if(tab==="new")form();if(tab==="stats")stats();if(tab==="settings")settings()}
 function navigate(next){if(next==="new"){newDraft();}else{tab=next;editing=null;draft=null;}render();window.scrollTo(0,0)}
 const iconPaths={
@@ -74,7 +81,7 @@ function syncDraft(e){const target=e.target;if(target.matches?.("select[data-cat
 async function saveOuting(e){e.preventDefault();const error=document.querySelector("#form-error");const fail=m=>{error.textContent=m};if(!draft.date||!draft.spotId||draft.quality===null)return fail("Seleziona data, spot e qualità.");if(state.outings.some(o=>o.id!==draft.id&&o.date===draft.date&&o.spotId===draft.spotId))return fail("Esiste già una registrazione per questo giorno e spot. Modifica quella esistente.");const o=structuredClone(draft);if(o.quality===0){o.sessions=[];o.crowd=""}else{for(const s of o.sessions){if(!s.boardId||!s.sailId)return fail("Seleziona tavola e vela in ogni sessione.");if(Boolean(s.start)!==Boolean(s.end)||s.start&&duration(s)===0)return fail("Indica entrambi gli orari, con fine successiva all'inizio.");}const times=o.sessions.filter(s=>s.start).sort((a,b)=>a.start.localeCompare(b.start));if(times.some((s,i)=>i>0&&s.start<times[i-1].end))return fail("Gli orari delle sessioni non possono sovrapporsi.");}
 const next=structuredClone(state);next.outings=next.outings.filter(x=>x.id!==o.id);next.outings.push(o);if(await persist(next)){currentYear=o.date.slice(0,4);navigate("diary");tell("Registrazione salvata")}}
 function stats(){const list=yearOutings(),m=metrics(list),months=Array.from({length:12},(_,i)=>({label:new Date(2026,i,1).toLocaleDateString("it-IT",{month:"short"}),value:list.filter(o=>o.quality>0&&Number(o.date.slice(5,7))===i+1).length}));const quality=Array.from({length:6},(_,i)=>({label:i===0?"0 · a vuoto":String(i),value:list.filter(o=>o.quality===i).length}));const gear=kind=>state[kind].map(x=>({label:x.name,value:list.reduce((n,o)=>n+o.sessions.filter(s=>s[kind==="boards"?"boardId":"sailId"]===x.id).reduce((a,s)=>a+duration(s),0),0)}));const bars=(title,arr,format=v=>String(v))=>`<section class="panel"><h2>${title}</h2>${arr.map(x=>`<div class="bar-row"><span>${esc(x.label)}</span><div class="track"><div class="bar" style="width:${100*x.value/Math.max(1,...arr.map(z=>z.value))}%"></div></div><strong>${esc(format(x.value))}</strong></div>`).join("")}</section>`;main.innerHTML=heading("Statistiche","Riepilogo annuale")+ `<div class="filter">${yearSelect()}</div><div class="stats-grid">${metric("Uscite",m.valid)}${metric("Qualità media",m.avg===null?"—":m.avg.toFixed(1).replace(".",","))}${metric("Ore in acqua",formatTime(m.minutes))}${metric("Viaggi a vuoto",m.empty)}</div><div class="chart-grid">${bars("Uscite per mese",months)}${bars("Qualità",quality)}${bars("Utilizzo tavole",gear("boards"),formatTime)}${bars("Utilizzo vele",gear("sails"),formatTime)}</div>`}
-function settings(){const catalog=(kind,title)=>`<section class="panel catalog"><h2>${title}</h2><form data-catalog="${kind}"><input name="name" aria-label="Nome ${title}" placeholder="Aggiungi…" required><button class="primary">＋</button></form>${state[kind].map(x=>`<div class="catalog-item"><span>${esc(x.name)}</span><button class="small danger" data-action="remove-catalog" data-kind="${kind}" data-id="${esc(x.id)}">Elimina</button></div>`).join("")}</section>`;main.innerHTML=heading("Impostazioni","Personalizza i tuoi elenchi")+`<div class="settings-grid">${catalog("spots","Spot")}${catalog("boards","Tavole")}${catalog("sails","Vele")}<section class="panel"><h2>Archivio locale</h2><p class="helper">I dati sono conservati nel browser. Esporta una copia prima di cancellare i dati del sito.</p><p><button class="secondary" data-action="export">Esporta JSON</button></p><p class="helper">Coordinate, fuso orario e configurazioni meteo saranno gestiti in una versione successiva.</p></section></div>`;document.querySelectorAll("[data-catalog]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const kind=f.dataset.catalog,n=f.elements.name.value.trim();if(!n)return;if(state[kind].some(x=>x.name.toLowerCase()===n.toLowerCase()))return tell("Nome già presente");const next=structuredClone(state);next[kind].push({id:uid(),name:n,...(kind==="spots"?{timezone:null,weatherConfig:null}:{})});if(await persist(next)){settings();tell("Elemento aggiunto")}})}
+function settings(){const catalog=(kind,title)=>`<section class="panel catalog"><h2>${title}</h2><form data-catalog="${kind}"><input name="name" aria-label="Nome ${title}" placeholder="Aggiungi…" required><button class="primary">＋</button></form>${state[kind].map(x=>`<div class="catalog-item"><span>${esc(x.name)}</span><button class="small danger" data-action="remove-catalog" data-kind="${kind}" data-id="${esc(x.id)}">Elimina</button></div>`).join("")}</section>`;main.innerHTML=heading("Impostazioni","")+`<section class="panel profile-panel"><h2>Profilo</h2><form id="profile-form"><div class="field"><label for="profile-name">Nome da visualizzare</label><input id="profile-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Es. Marco" value="${esc(displayName)}"></div><button class="primary" type="submit">Salva</button></form><p class="helper">${storageMode==="cloud"?"Il nome è associato al tuo account Supabase.":"Il nome è salvato in questo browser."}</p></section><div class="settings-grid">${catalog("spots","Spot")}${catalog("boards","Tavole")}${catalog("sails","Vele")}<section class="panel"><h2>${storageMode==="cloud"?"Archivio cloud":"Archivio locale"}</h2><p class="helper">${storageMode==="cloud"?"Connesso come "+esc(CloudDB.user?.email||"utente"):"I dati sono conservati nel browser. Esporta una copia prima di cancellare i dati del sito."}</p><p>${storageMode==="cloud"?'<button class="secondary" data-action="cloud-refresh">Aggiorna dal cloud</button> <button class="secondary" data-action="cloud-logout">Disconnetti</button>':'<button class="primary" data-action="cloud-connect">Connetti a Supabase</button>'}</p><p><button class="secondary" data-action="export">Esporta JSON</button></p><p class="helper">Coordinate, fuso orario e configurazioni meteo saranno gestiti in una versione successiva.</p></section></div>`;document.querySelector("#profile-form").onsubmit=saveProfileName;document.querySelectorAll("[data-catalog]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const kind=f.dataset.catalog,n=f.elements.name.value.trim();if(!n)return;if(state[kind].some(x=>x.name.toLowerCase()===n.toLowerCase()))return tell("Nome già presente");const next=structuredClone(state);next[kind].push({id:uid(),name:n,...(kind==="spots"?{timezone:null,weatherConfig:null}:{})});if(await persist(next)){settings();tell("Elemento aggiunto")}})}
 // Il selettore conserva la scelta precedente finché il nuovo elemento non è salvato.
 const catalogDialog=document.querySelector("#catalog-dialog");
 const catalogForm=document.querySelector("#catalog-form");
@@ -158,5 +165,99 @@ function toggleFormNote(button){
   button.setAttribute("aria-expanded",String(!expanded));
   button.textContent=expanded?"Altro":"Meno";
 }
-document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!state)return;if(b.dataset.tab){navigate(b.dataset.tab);return}const a=b.dataset.action;if(!a)return;if(a==="toggle-diary-note"){toggleDiaryNote(b);return}if(a==="toggle-form-note"){toggleFormNote(b);return}if(a==="new"){navigate("new")}if(a==="cancel"){navigate("diary")}if(a==="edit"){editing=b.dataset.id;draft=structuredClone(state.outings.find(o=>o.id===editing));if(!draft.sessions.length)draft.sessions=[{id:uid(),start:"",end:"",boardId:"",sailId:""}];tab="new";render();window.scrollTo(0,0)}if(a==="add-session"){const last=draft.sessions.at(-1);draft.sessions.push({id:uid(),start:"",end:"",boardId:last?.boardId||"",sailId:last?.sailId||""});renderSessions()}if(a==="remove-session"){draft.sessions.splice(Number(b.dataset.index),1);renderSessions()}if(a==="delete"&&confirm("Eliminare questa registrazione?")){const next=structuredClone(state);next.outings=next.outings.filter(o=>o.id!==b.dataset.id);if(await persist(next)){render();tell("Registrazione eliminata")}}if(a==="remove-catalog"){const {kind,id}=b.dataset;const used=state.outings.some(o=>kind==="spots"?o.spotId===id:o.sessions.some(s=>s[kind==="boards"?"boardId":"sailId"]===id));if(used)return tell("Elemento utilizzato nello storico: non eliminabile.");if(confirm("Eliminare questo elemento?")){const next=structuredClone(state);next[kind]=next[kind].filter(x=>x.id!==id);if(await persist(next)){settings();tell("Elemento eliminato")}}}if(a==="export"){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="windsurf-logbook-"+today()+".json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}});
-(async()=>{try{state=await LogbookDB.load();if(!state){const r=await fetch("data/sample-data.json");if(!r.ok)throw Error("Dati di esempio non disponibili");state=await r.json();await LogbookDB.save(state)}if(!years().includes(currentYear))currentYear=years()[0];render()}catch(error){console.error(error);main.innerHTML='<div class="panel"><h1>Impossibile aprire il diario</h1><p>Verifica che il server locale sia attivo e che i file siano nelle cartelle corrette.</p></div>'}})();
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!state||cloudBusy)return;if(b.dataset.tab){navigate(b.dataset.tab);return}const a=b.dataset.action;if(!a)return;if(a==="cloud-connect"){await openCloud();return}if(a==="cloud-logout"){await leaveCloud();return}if(a==="cloud-refresh"){await openCloud();return}if(a==="toggle-diary-note"){toggleDiaryNote(b);return}if(a==="toggle-form-note"){toggleFormNote(b);return}if(a==="new"){navigate("new")}if(a==="cancel"){navigate("diary")}if(a==="edit"){editing=b.dataset.id;draft=structuredClone(state.outings.find(o=>o.id===editing));if(!draft.sessions.length)draft.sessions=[{id:uid(),start:"",end:"",boardId:"",sailId:""}];tab="new";render();window.scrollTo(0,0)}if(a==="add-session"){const last=draft.sessions.at(-1);draft.sessions.push({id:uid(),start:"",end:"",boardId:last?.boardId||"",sailId:last?.sailId||""});renderSessions()}if(a==="remove-session"){draft.sessions.splice(Number(b.dataset.index),1);renderSessions()}if(a==="delete"&&confirm("Eliminare questa registrazione?")){const next=structuredClone(state);next.outings=next.outings.filter(o=>o.id!==b.dataset.id);if(await persist(next)){render();tell("Registrazione eliminata")}}if(a==="remove-catalog"){const {kind,id}=b.dataset;const used=state.outings.some(o=>kind==="spots"?o.spotId===id:o.sessions.some(s=>s[kind==="boards"?"boardId":"sailId"]===id));if(used)return tell("Elemento utilizzato nello storico: non eliminabile.");if(confirm("Eliminare questo elemento?")){const next=structuredClone(state);next[kind]=next[kind].filter(x=>x.id!==id);if(await persist(next)){settings();tell("Elemento eliminato")}}}if(a==="export"){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="windsurf-logbook-"+today()+".json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}});
+function setDisplayName(value){
+ displayName=String(value||"").trim().slice(0,40);
+ const prefix=document.querySelector("#owner-name");
+ prefix.hidden=!displayName;
+ prefix.textContent=displayName?displayName+"’s ":"";
+ document.title=(displayName?displayName+"’s ":"")+"Windsurf Logbook";
+}
+function localProfileName(){try{return localStorage.getItem("logbook-display-name")||""}catch{return ""}}
+async function saveProfileName(e){
+ e.preventDefault();if(cloudBusy)return;
+ const input=document.querySelector("#profile-name"),button=e.target.querySelector("button");
+ const value=input.value.trim().slice(0,40);
+ cloudBusy=true;button.disabled=true;
+ try{
+  if(storageMode==="cloud"){await CloudDB.saveProfile(value);cloudProfileName=value}
+  else localStorage.setItem("logbook-display-name",value);
+  setDisplayName(value);input.value=value;tell("Nome del profilo salvato");
+ }catch(err){console.error(err);tell("Impossibile salvare il nome. Riprova.")}
+ finally{cloudBusy=false;button.disabled=false}
+}
+// Il passaggio cloud è esplicito: mai copiare in automatico l'archivio locale.
+function rememberMode(mode){try{localStorage.setItem("logbook-mode",mode)}catch{}}
+function modePreference(){try{return localStorage.getItem("logbook-mode")}catch{return null}}
+function showApp(mode,next){
+ storageMode=mode;state=next;rememberMode(mode);
+ setDisplayName(mode==="cloud"?cloudProfileName:localProfileName());
+ document.querySelector(".navigation").hidden=false;
+ document.querySelector("#storage-status").textContent=mode==="cloud"?"● Cloud":"● Locale";
+ editing=null;draft=null;tab="diary";currentYear=String(new Date().getFullYear());render();
+}
+async function localData(){
+ let data=await LogbookDB.load();
+ if(!data){const r=await fetch("data/sample-data.json");if(!r.ok)throw Error("Dati di esempio non disponibili");data=await r.json();await LogbookDB.save(data)}
+ return data;
+}
+async function openLocal(){
+ try{showApp("local",await localData())}
+ catch(e){main.innerHTML='<div class="panel"><h1>Impossibile aprire il diario locale</h1><p>Verifica il server locale e i file.</p></div>'}
+}
+function cloudScreen(html){
+ state=null;editing=null;draft=null;
+ setDisplayName("");
+ document.querySelector(".navigation").hidden=true;
+ document.querySelector("#storage-status").textContent="● Cloud";
+ main.innerHTML='<section class="panel auth-panel">'+html+'</section>';
+}
+function cloudError(e){
+ console.error(e);
+ cloudScreen('<h1>Connessione non riuscita</h1><p class="error">'+esc(e.message||"Errore di rete")+'</p><p>Verifica la connessione, la configurazione e la migrazione SQL v0.4.</p><div class="auth-actions"><button class="primary" id="cloud-retry">Riprova</button><button class="secondary" id="cloud-local">Archivio locale</button></div>');
+ document.querySelector("#cloud-retry").onclick=openCloud;
+ document.querySelector("#cloud-local").onclick=leaveCloud;
+}
+function loginScreen(){
+ cloudScreen('<h1>Accedi al diario</h1><p class="helper">Usa un account creato in Supabase Authentication.</p><form id="cloud-login" class="auth-form"><label for="cloud-email">Email</label><input id="cloud-email" type="email" autocomplete="username" required><label for="cloud-password">Password</label><input id="cloud-password" type="password" autocomplete="current-password" required><p class="error" id="cloud-error" role="alert"></p><button class="primary" type="submit">Accedi</button></form><button class="text-button" id="cloud-local">Torna all’archivio locale</button>');
+ document.querySelector("#cloud-local").onclick=leaveCloud;
+ document.querySelector("#cloud-login").onsubmit=async e=>{
+  e.preventDefault();if(cloudBusy)return;cloudBusy=true;const button=e.target.querySelector("button"),error=document.querySelector("#cloud-error"),back=document.querySelector("#cloud-local");button.disabled=true;back.disabled=true;error.textContent="";
+  try{await CloudDB.login(document.querySelector("#cloud-email").value.trim(),document.querySelector("#cloud-password").value);await loadCloudArchive()}
+  catch(err){error.textContent=err.message||"Accesso non riuscito.";if(!document.contains(error))cloudError(err)}
+  finally{button.disabled=false;back.disabled=false;cloudBusy=false}
+ };
+}
+function blankState(){return {schemaVersion:1,spots:[],boards:[],sails:[],outings:[]}}
+async function loadCloudArchive(){
+ const remote=await CloudDB.load();
+ cloudProfileName="";
+ try{cloudProfileName=await CloudDB.loadProfile()}catch(e){console.error("Profilo non disponibile",e);tell("Impossibile caricare il nome del profilo.")}
+ if(remote.initialized){showApp("cloud",remote.state);return}
+ cloudScreen('<h1>Il tuo nuovo diario</h1><p>Questo account non ha ancora dati. Come vuoi iniziare?</p><div class="auth-actions"><button class="primary" id="cloud-empty">Inizia con archivio vuoto</button><button class="secondary" id="cloud-import">Copia i dati locali</button><button class="text-button" id="cloud-local">Torna in locale</button></div><p class="helper">La copia include tutti gli elenchi e le uscite locali, anche eventuali dati di prova. Il diario locale non viene cancellato.</p><p class="error" id="init-error" role="alert"></p>');
+ const init=async(importLocal)=>{
+  if(cloudBusy)return;cloudBusy=true;main.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{
+   const next=importLocal?await localData():blankState();
+   if(importLocal&&!confirm("Copiare "+next.outings.length+" registrazioni locali nel tuo nuovo account?"))return;
+   await CloudDB.save(next);showApp("cloud",next);
+  }catch(e){document.querySelector("#init-error").textContent=String(e.message).includes("LOGBOOK_CONFLICT")?"Un altro dispositivo ha inizializzato il diario. Ricarica la pagina.":e.message}
+  finally{cloudBusy=false;main.querySelectorAll("button").forEach(b=>b.disabled=false)}
+ };
+ document.querySelector("#cloud-empty").onclick=()=>init(false);
+ document.querySelector("#cloud-import").onclick=()=>init(true);
+ document.querySelector("#cloud-local").onclick=leaveCloud;
+}
+async function openCloud(){
+ if(cloudBusy)return;
+ storageMode="cloud";rememberMode("cloud");cloudBusy=true;
+ cloudScreen('<h1>Connessione a Supabase…</h1><p>Caricamento del diario cloud.</p>');
+ try{const user=await CloudDB.session();if(user)await loadCloudArchive();else loginScreen()}
+ catch(e){cloudError(e)}finally{cloudBusy=false}
+}
+async function leaveCloud(){
+ if(cloudBusy)return;
+ try{if(CloudDB.user)await CloudDB.logout()}catch(e){cloudError(e);return}
+ cloudProfileName="";storageMode="local";rememberMode("local");await openLocal();
+}
+if(modePreference()==="cloud")openCloud();else openLocal();

@@ -7,10 +7,12 @@
   <title>Windsurf Logbook</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="database.js"></script>
+  <script defer src="cloud-config.js"></script>
+  <script defer src="cloud.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="top-inner"><div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 11c4-5 8-5 13 0s9 5 13 0M3 18c4-5 8-5 13 0s9 5 13 0M3 25c4-5 8-5 13 0s9 5 13 0"/></svg><div>Windsurf <span>Logbook</span></div></div><span class="local-status">● Locale</span></div></header>
+  <header class="top"><div class="top-inner"><div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 11c4-5 8-5 13 0s9 5 13 0M3 18c4-5 8-5 13 0s9 5 13 0M3 25c4-5 8-5 13 0s9 5 13 0"/></svg><div class="brand-title"><span id="owner-name" hidden></span>Windsurf <span>Logbook</span></div></div><span class="local-status" id="storage-status">● Locale</span></div></header>
   <div class="shell">
     <nav class="navigation" aria-label="Navigazione">
       <button data-tab="diary" class="selected"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M8 8h8M8 12h6"/></svg> Diario</button>
@@ -30,6 +32,6 @@
     </form>
   </dialog>
   <div id="toast" role="status" hidden></div>
-  <footer>Windsurf Logbook · v0.3 · archivio locale</footer>
+  <footer>Windsurf Logbook · v0.4.1</footer>
 </body>
 </html>

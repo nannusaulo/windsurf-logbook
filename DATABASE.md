@@ -9,3 +9,6 @@ Futura migrazione relazionale: profili, spot, tavole, vele, uscite, sessioni, me
 
 ## v0.3: schema Supabase iniziale
 Vedi supabase/schema.sql e supabase/README.md. Tabelle relazionali con chiavi composte (user_id,id), policy RLS per ogni operazione, vista annual_outings. Non ancora connesse all'app locale.
+
+## v0.4
+RPC logbook_load e logbook_save con security invoker, RLS e revisione ottimistica. La scrittura sostituisce solo l’archivio del connesso in una transazione; in caso di errore rollback. Non modificare direttamente le tabelle durante l’uso, perché la revisione copre i client app.

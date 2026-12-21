@@ -1,4 +1,11 @@
 # Changelog
+## 0.4.1 — 2026-12-21
+- Nome personalizzabile del profilo in testa al diario e nel titolo della pagina.
+- Salvataggio in profiles.display_name su Supabase o nel browser per la modalità locale. Nessuna migrazione SQL.
+## 0.4 — 2026-12-21
+- Accesso email/password e archivio cloud opzionale, separato da IndexedDB.
+- Inizializzazione vuota o copia esplicita, salvataggi atomici con controllo revisioni.
+- Migrazione cloud-v04.sql; test online da eseguire.
 ## 0.3 — 2026-12-21
 - Palette marina blu, turchese e acqua; metriche e schede più compatte.
 - Commento a tutta larghezza, icone di navigazione e azioni accessibili.
