@@ -196,9 +196,14 @@ function showApp(mode,next){
  document.querySelector("#storage-status").textContent=mode==="cloud"?"● Cloud":"● Locale";
  editing=null;draft=null;tab="diary";currentYear=String(new Date().getFullYear());render();
 }
+function isPublished(){return location.protocol==="https:"&&!["localhost","127.0.0.1","[::1]"].includes(location.hostname)}
 async function localData(){
  let data=await LogbookDB.load();
- if(!data){const r=await fetch("data/sample-data.json");if(!r.ok)throw Error("Dati di esempio non disponibili");data=await r.json();await LogbookDB.save(data)}
+ if(!data){
+  if(isPublished())data=blankState();
+  else {const r=await fetch("data/sample-data.json");if(!r.ok)throw Error("Dati di esempio non disponibili");data=await r.json()}
+  await LogbookDB.save(data)
+ }
  return data;
 }
 async function openLocal(){
@@ -260,4 +265,5 @@ async function leaveCloud(){
  try{if(CloudDB.user)await CloudDB.logout()}catch(e){cloudError(e);return}
  cloudProfileName="";storageMode="local";rememberMode("local");await openLocal();
 }
-if(modePreference()==="cloud")openCloud();else openLocal();
+const preferredMode=modePreference();
+if(preferredMode==="cloud"||(!preferredMode&&isPublished()))openCloud();else openLocal();

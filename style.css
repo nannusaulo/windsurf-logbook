@@ -105,3 +105,9 @@ body{background:var(--bg)}
 .profile-panel .field{flex:1;min-width:0}
 .profile-panel .primary{min-height:44px}
 @media(max-width:600px){.brand-title{font-size:16px}.top-inner{gap:7px}.brand{gap:7px}}
+
+/* v0.5: installazione web app e notifiche di connessione. */
+.pwa-notice{margin:0 auto;max-width:1080px;padding:8px 14px;background:#fff2d6;color:#74501e;font-size:12px;border-bottom:1px solid #e8d8ae}
+#update-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#dff4f2;color:#123b55;border-color:#b9e2e2}
+#update-banner button{flex:none}
+@supports(padding: env(safe-area-inset-top)){.top-inner{padding-top:max(12px,env(safe-area-inset-top))}}

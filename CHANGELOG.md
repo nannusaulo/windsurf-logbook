@@ -1,4 +1,9 @@
 # Changelog
+## 0.5 — 2026-12-21
+- Manifest, icone, service worker e installazione PWA.
+- Percorsi relativi compatibili con GitHub Pages; cloud predefinito sul sito pubblicato.
+- Cache limitata ai file statici, notifica aggiornamenti e assenza di connessione.
+- Nessuna migrazione SQL.
 ## 0.4.1 — 2026-12-21
 - Nome personalizzabile del profilo in testa al diario e nel titolo della pagina.
 - Salvataggio in profiles.display_name su Supabase o nel browser per la modalità locale. Nessuna migrazione SQL.

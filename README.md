@@ -1,4 +1,4 @@
-# Windsurf Logbook — v0.4.1
+# Windsurf Logbook — v0.5
 
 Prototipo locale, HTML/CSS/JavaScript senza dipendenze.
 
@@ -8,7 +8,7 @@ Prototipo locale, HTML/CSS/JavaScript senza dipendenze.
 
 I dati inventati vengono caricati in IndexedDB solo al primo avvio. Il diario permette inserimento, modifica e cancellazione, sessioni multiple, elenchi personalizzati, statistiche e backup JSON (ripristino non ancora implementato). Non contiene dati reali.
 Il database è specifico per browser e origine: usare sempre lo stesso indirizzo e la stessa porta.
-La modalità locale non usa autenticazione. Il cloud è opzionale dalla v0.4; foto/video, AI, meteo e PWA non sono ancora implementati.
+La modalità locale non usa autenticazione. Il cloud è opzionale dalla v0.4; foto/video, AI, meteo e sincronizzazione offline del cloud non sono ancora implementati.
 
 Aggiornamento dalla v0.1: mantenere lo stesso indirizzo localhost e la stessa porta. Il database IndexedDB e i dati esistenti non vengono cancellati. I nuovi elementi aggiunti dai menu sono salvati negli elenchi anche prima del salvataggio dell’uscita.
 
@@ -17,3 +17,5 @@ Versione 0.3: grafica marina, filtro per spot e preparazione Supabase. La v0.3 r
 Versione 0.4: eseguire prima supabase/cloud-v04.sql nel progetto già creato, poi creare utenti di prova e aprire Impostazioni → Connetti a Supabase. Vedi supabase/README.md.
 
 Versione 0.4.1: Impostazioni → Profilo → Nome da visualizzare. Il nome appare prima di Windsurf Logbook. Per la v0.4 già funzionante non eseguire nuovamente alcuno script SQL.
+
+Versione 0.5: vedi PUBBLICAZIONE.md per GitHub Pages e installazione PWA. Non eseguire query SQL aggiuntive.
