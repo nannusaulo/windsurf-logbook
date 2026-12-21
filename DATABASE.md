@@ -6,3 +6,6 @@ IndexedDB, database windsurf-logbook, object store state, chiave logbook. JSON c
 - sessions: id, start/end HH:MM (vuoti se ignoti), boardId, sailId
 Progressivo e durata derivati in app; non salvati.
 Futura migrazione relazionale: profili, spot, tavole, vele, uscite, sessioni, media, weather_data; user_id e RLS, vincoli relazionali, meteo JSONB.
+
+## v0.3: schema Supabase iniziale
+Vedi supabase/schema.sql e supabase/README.md. Tabelle relazionali con chiavi composte (user_id,id), policy RLS per ogni operazione, vista annual_outings. Non ancora connesse all'app locale.

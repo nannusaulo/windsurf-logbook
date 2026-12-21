@@ -1,4 +1,4 @@
-# Windsurf Logbook — v0.2
+# Windsurf Logbook — v0.3
 
 Prototipo locale, HTML/CSS/JavaScript senza dipendenze.
 
@@ -11,3 +11,5 @@ Il database è specifico per browser e origine: usare sempre lo stesso indirizzo
 Niente autenticazione, Supabase, foto/video, AI, meteo o PWA per ora.
 
 Aggiornamento dalla v0.1: mantenere lo stesso indirizzo localhost e la stessa porta. Il database IndexedDB e i dati esistenti non vengono cancellati. I nuovi elementi aggiunti dai menu sono salvati negli elenchi anche prima del salvataggio dell’uscita.
+
+Versione 0.3: grafica marina, filtro per spot e preparazione Supabase. L’app resta locale. Vedi supabase/README.md per il prossimo passo.

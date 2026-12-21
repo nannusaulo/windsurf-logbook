@@ -26,10 +26,43 @@ function tell(message){const t=document.querySelector("#toast");t.textContent=me
 async function persist(next){try{await LogbookDB.save(next);state=next;return true}catch(e){console.error(e);tell("Salvataggio non riuscito. Riprova.");return false}}
 function render(){document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("selected",b.dataset.tab===tab);if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(tab==="diary")diary();if(tab==="new")form();if(tab==="stats")stats();if(tab==="settings")settings()}
 function navigate(next){if(next==="new"){newDraft();}else{tab=next;editing=null;draft=null;}render();window.scrollTo(0,0)}
-function diary(){const list=yearOutings(),m=metrics(list),nums=numbered();main.innerHTML=heading("Diario","Le tue giornate in acqua",'<button class="primary" data-action="new">＋ Uscita</button>')+
-`<div class="stats-grid">${metric("Uscite",m.valid)}${metric("Sessioni",m.sessions)}${metric("Tempo in acqua",formatTime(m.minutes))}${metric("Viaggi a vuoto",m.empty)}</div>
-<div class="filter">${yearSelect()}<select id="filter-type" aria-label="Tipo"><option value="">Tutti i tipi</option><option>Wave</option><option>Flatwater</option></select><span class="count" id="count"></span></div><div class="outings" id="list"></div>`;
- const show=()=>{const type=document.querySelector("#filter-type").value;const filtered=[...list].reverse().filter(o=>!type||o.type===type);document.querySelector("#count").textContent=filtered.length+" registrazioni";document.querySelector("#list").innerHTML=filtered.length?filtered.map(o=>`<article class="outing"><div><div class="meta"><span class="number">${o.quality?"#"+nums[o.id]+"/"+o.date.slice(2,4):"—"}</span><span>${fmtDate(o.date)}</span><span>· ${esc(o.type)}</span></div><h2>${esc(name("spots",o.spotId))}</h2>${o.crowd?`<div class="meta">Affollamento: ${esc(o.crowd)}</div>`:""}${o.sessions.map(s=>`<div class="session-summary">${esc(s.start||"—")}–${esc(s.end||"—")} · ${esc(name("boards",s.boardId))} · ${esc(name("sails",s.sailId))}</div>`).join("")}${o.note?`<div class="note-wrap"><p class="note note-preview" id="note-${esc(o.id)}">${esc(o.note)}</p><button type="button" class="text-button note-more" data-action="toggle-diary-note" aria-controls="note-${esc(o.id)}" aria-expanded="false" hidden>Altro</button></div>`:""}</div><div>${o.quality?`<div class="rating" aria-label="Qualità ${o.quality} su 5">${"★".repeat(o.quality)}<span class="empty">${"★".repeat(5-o.quality)}</span></div>`:'<div class="zero">Viaggio a vuoto</div>'}</div><div class="actions"><button class="small" data-action="edit" data-id="${esc(o.id)}">Modifica</button><button class="small danger" data-action="delete" data-id="${esc(o.id)}">Elimina</button></div></article>`).join(""):'<div class="panel empty-state">Nessuna registrazione per questi filtri.</div>';updateNoteButtons()};show();document.querySelector("#filter-type").onchange=show;}
+const iconPaths={
+  edit:'<path d="m16 3 5 5M4 20l5-1 12-12a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L5 15z"/>',
+  trash:'<path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const svgIcon=(key)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[key]}</svg>`;
+function diary(){
+  const list=yearOutings(),m=metrics(list),nums=numbered();
+  main.innerHTML=heading("Diario","",'<button class="primary" data-action="new">＋ Uscita</button>')+
+  `<div class="stats-grid diary-metrics">${metric("Uscite",m.valid)}${metric("Sessioni",m.sessions)}${metric("Tempo in acqua",formatTime(m.minutes))}${metric("Viaggi a vuoto",m.empty)}</div>
+  <div class="filter diary-filters">${yearSelect()}<select id="filter-type" aria-label="Tipo"><option value="">Tutti i tipi</option><option>Wave</option><option>Flatwater</option></select><select id="filter-spot" aria-label="Filtra spot">${option("","Tutti gli spot","")}${state.spots.map(x=>option(x.id,x.name,"")).join("")}</select><span class="count" id="count"></span></div><div class="outings" id="list"></div>`;
+  const show=()=>{
+    const type=document.querySelector("#filter-type").value,spot=document.querySelector("#filter-spot").value;
+    const filtered=[...list].reverse().filter(o=>(!type||o.type===type)&&(!spot||o.spotId===spot));
+    document.querySelector("#count").textContent=filtered.length+" registrazioni";
+    document.querySelector("#list").innerHTML=filtered.length?filtered.map(o=>`<article class="outing">
+      <div class="outing-head">
+        <div class="outing-title">
+          <div class="meta"><span class="number">${o.quality?"#"+nums[o.id]+"/"+o.date.slice(2,4):"—"}</span><span>${fmtDate(o.date)}</span><span>· ${esc(o.type)}</span></div>
+          <h2>${esc(name("spots",o.spotId))}</h2>
+        </div>
+        <div class="outing-rating">${o.quality?`<div class="rating" aria-label="Qualità ${o.quality} su 5">${"★".repeat(o.quality)}<span class="empty">${"★".repeat(5-o.quality)}</span></div>`:'<div class="zero">Viaggio a vuoto</div>'}</div>
+      </div>
+      ${o.sessions.length?`<div class="session-list">${o.sessions.map(s=>`<div class="session-summary">${svgIcon("clock")}<span class="session-time">${s.start&&s.end?esc(s.start)+"–"+esc(s.end):"Orario non indicato"}</span><span class="session-gear">${esc(name("boards",s.boardId))} · ${esc(name("sails",s.sailId))}</span></div>`).join("")}</div>`:""}
+      ${o.note?`<div class="note-wrap"><p class="note note-preview" id="note-${esc(o.id)}">${esc(o.note)}</p><button type="button" class="text-button note-more" data-action="toggle-diary-note" aria-controls="note-${esc(o.id)}" aria-expanded="false" hidden>Altro</button></div>`:""}
+      <div class="actions">
+        <span class="crowd-label">${o.crowd?"Affollamento: "+esc(o.crowd):""}</span>
+        <button class="icon-button" title="Modifica" aria-label="Modifica uscita" data-action="edit" data-id="${esc(o.id)}">${svgIcon("edit")}</button>
+        <button class="icon-button danger" title="Elimina" aria-label="Elimina uscita" data-action="delete" data-id="${esc(o.id)}">${svgIcon("trash")}</button>
+      </div>
+    </article>`).join(""):'<div class="panel empty-state">Nessuna registrazione per questi filtri.</div>';
+    updateNoteButtons();
+  };
+  show();
+  document.querySelector("#filter-type").onchange=show;
+  document.querySelector("#filter-spot").onchange=show;
+}
 function newDraft(){const last=sorted().filter(o=>o.quality>0).at(-1);const s=last?.sessions.at(-1);editing=null;draft={id:uid(),date:today(),spotId:last?.spotId||"",type:last?.type||"Wave",quality:null,crowd:"",note:"",sessions:[{id:uid(),start:"",end:"",boardId:s?.boardId||"",sailId:s?.sailId||""}]};tab="new"}
 const field=(label,content,full=false)=>`<div class="field ${full?"full":""}"><label>${label}</label>${content}</div>`;
 const choice=(key,values,selected)=>`<div class="choices" role="group" aria-label="${key}">${values.map(v=>`<label><input type="radio" name="${key}" value="${esc(v)}" ${String(v)===String(selected)?"checked":""}><span>${esc(v)}</span></label>`).join("")}</div>`;
