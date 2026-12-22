@@ -1,5 +1,5 @@
 /* Windsurf Logbook – cache del solo frontend, non dei dati o delle API. */
-const VERSION = "0.6";
+const VERSION = "0.6.1";
 const ROOT = self.registration.scope;
 const PREFIX = "windsurf-logbook:" + ROOT + ":";
 const CACHE = PREFIX + VERSION;

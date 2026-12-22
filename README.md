@@ -1,4 +1,4 @@
-# Windsurf Logbook — v0.6
+# Windsurf Logbook — v0.6.1
 
 Prototipo locale, HTML/CSS/JavaScript senza dipendenze.
 
@@ -21,3 +21,5 @@ Versione 0.4.1: Impostazioni → Profilo → Nome da visualizzare. Il nome appar
 Versione 0.5: vedi PUBBLICAZIONE.md per GitHub Pages e installazione PWA. Non eseguire query SQL aggiuntive.
 
 Versione 0.6: eseguire supabase/media-v06.sql prima di pubblicare. Foto e video solo in cloud; leggere MEDIA.md.
+
+Versione 0.6.1: contatori media nelle schede, nessuna migrazione SQL.

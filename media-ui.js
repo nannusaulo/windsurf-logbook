@@ -18,6 +18,7 @@ const MediaUI=(()=>{
   const myEpoch=epoch,id=outingId;list.replaceChildren();
   const rows=await MediaDB.list(id);
   if(myEpoch!==epoch)return;
+  document.dispatchEvent(new CustomEvent("logbook-media-changed"));
   if(!rows.length){const p=document.createElement("p");p.className="helper";p.textContent="Nessun allegato.";list.append(p);return}
   for(const row of rows){
    const item=document.createElement("div");item.className="media-row";

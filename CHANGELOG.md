@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.1 — 2026-12-22
+- Icona media turchese con numero di allegati, grigia se nessuno. Contatori aggiornati dopo caricamento ed eliminazione.
+- Nessuna modifica a SQL, archiviazione o limiti video.
 ## 0.6 — 2026-12-22
 - Galleria privata per uscita, caricamento foto e video da cellulare.
 - Foto JPEG fino a 1600 px, video fino a 20 MiB senza ricompressione.

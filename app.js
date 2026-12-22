@@ -40,6 +40,31 @@ const iconPaths={
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 const svgIcon=(key)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[key]}</svg>`;
+let mediaCountRun=0;
+function applyMediaCount(button,count){
+ const badge=button.querySelector(".media-count");
+ const known=Number.isInteger(count),hasMedia=known&&count>0;
+ button.classList.toggle("has-media",hasMedia);
+ badge.hidden=!hasMedia;
+ badge.textContent=hasMedia?String(count):"";
+ const description=hasMedia?"Foto e video: "+count+(count===1?" allegato":" allegati"):known?"Aggiungi foto e video":"Foto e video";
+ button.title=description;
+ button.setAttribute("aria-label",description);
+}
+async function refreshMediaCounts(){
+ const run=++mediaCountRun;
+ if(storageMode!=="cloud"||tab!=="diary"||!CloudDB.user?.id)return;
+ const user=CloudDB.user.id;
+ const buttons=[...main.querySelectorAll(".media-button")];
+ if(!buttons.length)return;
+ try{
+  const result=await MediaDB.counts(buttons.map(b=>b.dataset.id));
+  if(run!==mediaCountRun||storageMode!=="cloud"||CloudDB.user?.id!==user||tab!=="diary")return;
+  buttons.forEach(b=>{if(b.isConnected)applyMediaCount(b,result[b.dataset.id]||0)});
+ }catch(error){console.warn("Conteggi allegati non disponibili",error)}
+}
+document.addEventListener("logbook-media-changed",refreshMediaCounts);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshMediaCounts()});
 function diary(){
   const list=yearOutings(),m=metrics(list),nums=numbered();
   main.innerHTML=heading("Diario","",'<button class="primary" data-action="new">＋ Uscita</button>')+
@@ -61,12 +86,13 @@ function diary(){
       ${o.note?`<div class="note-wrap"><p class="note note-preview" id="note-${esc(o.id)}">${esc(o.note)}</p><button type="button" class="text-button note-more" data-action="toggle-diary-note" aria-controls="note-${esc(o.id)}" aria-expanded="false" hidden>Altro</button></div>`:""}
       <div class="actions">
         <span class="crowd-label">${o.crowd?"Affollamento: "+esc(o.crowd):""}</span>
-        ${storageMode==="cloud"?`<button class="icon-button media-button" title="Foto e video" aria-label="Foto e video" data-action="media" data-id="${esc(o.id)}">${svgIcon("media")}</button>`:""}
+        ${storageMode==="cloud"?`<button class="icon-button media-button" title="Foto e video" aria-label="Foto e video" data-action="media" data-id="${esc(o.id)}">${svgIcon("media")}<span class="media-count" hidden></span></button>`:""}
         <button class="icon-button" title="Modifica" aria-label="Modifica uscita" data-action="edit" data-id="${esc(o.id)}">${svgIcon("edit")}</button>
         <button class="icon-button danger" title="Elimina" aria-label="Elimina uscita" data-action="delete" data-id="${esc(o.id)}">${svgIcon("trash")}</button>
       </div>
     </article>`).join(""):'<div class="panel empty-state">Nessuna registrazione per questi filtri.</div>';
     updateNoteButtons();
+    refreshMediaCounts();
   };
   show();
   document.querySelector("#filter-type").onchange=show;

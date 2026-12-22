@@ -133,3 +133,9 @@ body{background:var(--bg)}
 .media-save{width:100%;margin-top:8px}
 .media-button{color:var(--accent)}
 @media(max-width:600px){#media-dialog{padding:13px;max-height:90vh}.media-row{align-items:flex-start}.media-actions{gap:3px}.media-actions button{font-size:12px;padding:7px}}
+
+/* v0.6.1 — contatore allegati, leggibile anche senza distinguere i colori. */
+.media-button{position:relative;color:#718993}
+.media-button.has-media{color:#087b91;background:#dff4f2}
+.media-button.has-media:hover,.media-button.has-media:focus-visible{background:#c9ebea}
+.media-count{position:absolute;top:1px;right:1px;min-width:16px;min-height:16px;border:1px solid white;border-radius:12px;padding:1px 3px;background:#087b91;color:white;font-size:10px;font-weight:700;line-height:12px;text-align:center;pointer-events:none}

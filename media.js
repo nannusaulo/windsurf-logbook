@@ -54,6 +54,23 @@ const MediaDB=(()=>{
   if(error)throw error;
   return data||[];
  }
+ // Una query leggera per i contatori: nessun accesso ai file o URL firmati.
+ async function counts(outingIds){
+  const ids=[...new Set(outingIds.filter(Boolean))],result=Object.fromEntries(ids.map(id=>[id,0]));
+  if(!ids.length)return result;
+  const {c,user}=await ctx(),pageSize=500;
+  for(let i=0;i<ids.length;i+=100){
+   const batch=ids.slice(i,i+100);
+   for(let offset=0;;offset+=pageSize){
+    const {data,error}=await c.from("media").select("outing_id").eq("user_id",user).in("outing_id",batch).order("id").range(offset,offset+pageSize-1);
+    if(error)throw error;
+    const rows=data||[];
+    for(const row of rows){if(Object.prototype.hasOwnProperty.call(result,row.outing_id))result[row.outing_id]++}
+    if(rows.length<pageSize)break;
+   }
+  }
+  return result;
+ }
  async function upload(outingId,file){
   const prep=await prepare(file);
   const {c,user,storage}=await ctx();
@@ -93,5 +110,5 @@ const MediaDB=(()=>{
   const {error}=await c.from("media").delete().eq("user_id",user).eq("id",row.id);
   if(error)throw error;
  }
- return {list,upload,signedUrl,remove,formatBytes,fileKind,prepare,maxBytes};
+ return {list,counts,upload,signedUrl,remove,formatBytes,fileKind,prepare,maxBytes};
 })();
