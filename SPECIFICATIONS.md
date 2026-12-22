@@ -9,3 +9,5 @@
 - Frontend GitHub Pages; PWA e sincronizzazione da sviluppare. Importazione facoltativa da Notion.
 
 - Commento compatto a 3 righe, espandibile nel diario e in inserimento; aggiunta agli elenchi dai menu di selezione senza abbandonare la bozza.
+
+- Media v0.6: allegati per uscita in cloud, galleria privata e apertura su richiesta, foto JPEG ridimensionate a max 1600 px, video MP4/MOV/WebM max 20 MiB; nessuna ricompressione video o backup dei file nella v0.6.

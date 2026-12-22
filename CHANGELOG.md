@@ -1,4 +1,9 @@
 # Changelog
+## 0.6 — 2026-12-22
+- Galleria privata per uscita, caricamento foto e video da cellulare.
+- Foto JPEG fino a 1600 px, video fino a 20 MiB senza ricompressione.
+- Tabella media, bucket privato, policy RLS e vincolo differibile per proteggere gli allegati.
+- Cache PWA aggiornata; include solo il frontend.
 ## 0.5 — 2026-12-21
 - Manifest, icone, service worker e installazione PWA.
 - Percorsi relativi compatibili con GitHub Pages; cloud predefinito sul sito pubblicato.

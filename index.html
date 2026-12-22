@@ -15,6 +15,8 @@
   <script defer src="database.js"></script>
   <script defer src="cloud-config.js"></script>
   <script defer src="cloud.js"></script>
+  <script defer src="media.js"></script>
+  <script defer src="media-ui.js"></script>
   <script defer src="app.js"></script>
   <script defer src="pwa.js"></script>
 </head>
@@ -40,7 +42,20 @@
       <div class="form-actions"><button type="button" class="secondary" id="catalog-cancel">Annulla</button><button type="submit" class="primary">Aggiungi</button></div>
     </form>
   </dialog>
+  <dialog id="media-dialog" aria-labelledby="media-title">
+    <div class="section-title"><h2 id="media-title">Foto e video</h2><button class="small" type="button" id="media-close">Chiudi</button></div>
+    <p id="media-subtitle" class="helper"></p>
+    <div class="media-upload-box">
+      <label for="media-files">Aggiungi foto o video</label>
+      <input id="media-files" type="file" accept="image/*,video/*" multiple>
+      <p class="helper">Foto compresse a 1600 px. Video MP4, MOV o WebM, massimo 20 MB ciascuno.</p>
+      <button type="button" class="primary" id="media-upload">Carica file</button>
+    </div>
+    <p id="media-status" role="status" aria-live="polite"></p>
+    <div id="media-preview" hidden></div>
+    <div id="media-list"></div>
+  </dialog>
   <div id="toast" role="status" hidden></div>
-  <footer>Windsurf Logbook · v0.5</footer>
+  <footer>Windsurf Logbook · v0.6</footer>
 </body>
 </html>

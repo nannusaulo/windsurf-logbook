@@ -12,3 +12,6 @@ Vedi supabase/schema.sql e supabase/README.md. Tabelle relazionali con chiavi co
 
 ## v0.4
 RPC logbook_load e logbook_save con security invoker, RLS e revisione ottimistica. La scrittura sostituisce solo l’archivio del connesso in una transazione; in caso di errore rollback. Non modificare direttamente le tabelle durante l’uso, perché la revisione copre i client app.
+
+## v0.6
+Tabella media (metadati) e bucket privato windsurf-media (file). FK media_outing_fk NO ACTION DEFERRABLE INITIALLY DEFERRED: la ricostruzione delle uscite da logbook_save non elimina gli allegati, mentre l’eliminazione definitiva di un’uscita allegata viene bloccata. Non cancellare oggetti direttamente con SQL: usare la Storage API.
