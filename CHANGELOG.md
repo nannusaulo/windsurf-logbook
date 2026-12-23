@@ -1,4 +1,13 @@
 # Changelog
+## 0.7.1 — 2026-12-23
+- Revisione commenti via GroqCloud (GPT-OSS 20B), compatibile con piano gratuito.
+- Chiave GROQ_API_KEY solo lato server, messaggi specifici per quota o chiave non valida.
+- Nessuna nuova migrazione oltre ai-v07.sql; aggiornamento cache PWA.
+## 0.7 — 2026-12-22
+- Dettatura con la tastiera di sistema e revisione AI opzionale via Supabase Edge Function.
+- Proposta modificabile e conferma esplicita, originale sempre separato, diario mostra la revisione accettata.
+- Segreti lato server, controllo autenticazione, quota giornaliera e cache PWA v0.7.
+- Migrazione ai-v07.sql solo per il contatore AI; nessuna modifica alle uscite o ai media.
 ## 0.6.1 — 2026-12-22
 - Icona media turchese con numero di allegati, grigia se nessuno. Contatori aggiornati dopo caricamento ed eliminazione.
 - Nessuna modifica a SQL, archiviazione o limiti video.

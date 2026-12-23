@@ -55,5 +55,17 @@ const CloudDB=(()=>{
     const c=await connect(),{error}=await c.from("profiles").upsert({user_id:user.id,display_name:displayName||null},{onConflict:"user_id"});
     if(error)throw error;
   }
-  return {connect,session,login,logout,load,save,loadProfile,saveProfile,get user(){return user}};
+  async function reviseNote(note){
+    if(!user?.id)throw Error("Accesso richiesto.");
+    const c=await connect();
+    const {data,error}=await c.functions.invoke("revise-note",{body:{note}});
+    if(error){
+      let message="Revisione AI non disponibile. Verifica la funzione Supabase e riprova.";
+      try{const response=error.context;const body=await response?.json();if(typeof body?.error==="string")message=body.error}catch{}
+      throw Error(message);
+    }
+    if(typeof data?.revised!=="string"||!data.revised.trim()||data.revised.length>6000)throw Error("Risposta AI non valida. Originale invariato.");
+    return data.revised.trim();
+  }
+  return {connect,session,login,logout,load,save,loadProfile,saveProfile,reviseNote,get user(){return user}};
 })();

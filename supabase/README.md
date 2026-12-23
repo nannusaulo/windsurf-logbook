@@ -30,3 +30,9 @@ https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
 - La v0.4 usa l'SDK JavaScript Supabase da CDN (serve Internet). Le credenziali pubbliche sono in cloud-config.js. Non inserire chiavi segrete.
 - Salvataggio cloud online, non sincronizzazione offline; aggiorna dal cloud per recuperare modifiche altrui. Il numero di revisione blocca scritture simultanee tramite l'app. Non modificare le tabelle direttamente dal Dashboard mentre si usa l'app; il controllo revisioni non intercetta queste scritture. Poiché questa versione salva una fotografia completa dell'archivio, va riprogettata prima di aggiungere media con riferimenti esterni o un grande volume di dati.
 - Migrazione e frontend non sono stati verificati contro il progetto online; testare prima di pubblicare su GitHub Pages.
+
+## Versione 0.7 — revisione AI
+- Seguire AI.md nella radice. Eseguire esclusivamente ai-v07.sql, quindi configurare il secret e la funzione revise-note. I campi note e revised_note sono già disponibili.
+
+## Versione 0.7.1 — Groq
+- Stessa migrazione ai-v07.sql e stessa funzione revise-note, da creare o aggiornare con il nuovo index.ts. Il secret è GROQ_API_KEY (non OPENAI_API_KEY). Vedi AI.md.

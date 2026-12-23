@@ -1,4 +1,4 @@
-# Windsurf Logbook — v0.6.1
+# Windsurf Logbook — v0.7.1
 
 Prototipo locale, HTML/CSS/JavaScript senza dipendenze.
 
@@ -8,7 +8,7 @@ Prototipo locale, HTML/CSS/JavaScript senza dipendenze.
 
 I dati inventati vengono caricati in IndexedDB solo al primo avvio. Il diario permette inserimento, modifica e cancellazione, sessioni multiple, elenchi personalizzati, statistiche e backup JSON (ripristino non ancora implementato). Non contiene dati reali.
 Il database è specifico per browser e origine: usare sempre lo stesso indirizzo e la stessa porta.
-La modalità locale non usa autenticazione. Il cloud è opzionale dalla v0.4; AI, meteo e sincronizzazione offline del cloud non sono ancora implementati.
+La modalità locale non usa autenticazione. Il cloud è opzionale dalla v0.4; L’AI è facoltativa dalla v0.7; meteo e sincronizzazione offline del cloud non sono ancora implementati.
 
 Aggiornamento dalla v0.1: mantenere lo stesso indirizzo localhost e la stessa porta. Il database IndexedDB e i dati esistenti non vengono cancellati. I nuovi elementi aggiunti dai menu sono salvati negli elenchi anche prima del salvataggio dell’uscita.
 
@@ -23,3 +23,7 @@ Versione 0.5: vedi PUBBLICAZIONE.md per GitHub Pages e installazione PWA. Non es
 Versione 0.6: eseguire supabase/media-v06.sql prima di pubblicare. Foto e video solo in cloud; leggere MEDIA.md.
 
 Versione 0.6.1: contatori media nelle schede, nessuna migrazione SQL.
+
+Versione 0.7: dettatura di sistema e revisione AI opzionale. Per attivare la funzione cloud seguire **AI.md** (SQL, secret ed Edge Function).
+
+Versione 0.7.1: GroqCloud (GPT-OSS 20B) sostituisce OpenAI API. Seguire AI.md per il secret GROQ_API_KEY e la funzione aggiornata; se già applicato, non serve rilanciare ai-v07.sql.

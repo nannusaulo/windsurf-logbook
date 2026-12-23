@@ -139,3 +139,15 @@ body{background:var(--bg)}
 .media-button.has-media{color:#087b91;background:#dff4f2}
 .media-button.has-media:hover,.media-button.has-media:focus-visible{background:#c9ebea}
 .media-count{position:absolute;top:1px;right:1px;min-width:16px;min-height:16px;border:1px solid white;border-radius:12px;padding:1px 3px;background:#087b91;color:white;font-size:10px;font-weight:700;line-height:12px;text-align:center;pointer-events:none}
+
+/* v0.7 — commenti e revisione, compatti anche su iPhone */
+.note-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.note-tools button{display:inline-flex;align-items:center;gap:5px;min-height:36px}
+.note-tools svg{width:17px;height:17px;flex:none}
+.note-tools .note-ai-button{margin-left:auto;background:#e1f3ef;color:var(--accent);border-color:#b9ded7}
+.note-tools button:disabled{opacity:.5;cursor:default}
+.note-revision{display:grid;gap:7px;margin-top:12px;padding:12px;border:1px solid #b9ded7;border-radius:10px;background:#f2faf8}
+.note-revision label{font-size:13px;font-weight:650;color:var(--accent)}
+.note-proposal-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.note-proposal-actions .primary{font-size:13px;padding:9px 10px}
+.note-panel #note-status.error{color:#af2f2f}
