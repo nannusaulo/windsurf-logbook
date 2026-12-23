@@ -1,4 +1,4 @@
-# Windsurf Logbook — v0.7.1
+# Windsurf Logbook — v0.8.1.1
 
 Prototipo locale, HTML/CSS/JavaScript senza dipendenze.
 
@@ -27,3 +27,7 @@ Versione 0.6.1: contatori media nelle schede, nessuna migrazione SQL.
 Versione 0.7: dettatura di sistema e revisione AI opzionale. Per attivare la funzione cloud seguire **AI.md** (SQL, secret ed Edge Function).
 
 Versione 0.7.1: GroqCloud (GPT-OSS 20B) sostituisce OpenAI API. Seguire AI.md per il secret GROQ_API_KEY e la funzione aggiornata; se già applicato, non serve rilanciare ai-v07.sql.
+
+Versione 0.8.1: configurazione spot su mappa, punti vento e onde indipendenti, modelli e fuso IANA. Vedi METEO.md. Nessuna nuova migrazione SQL.
+
+Versione 0.8.1.1: centratura automatica della mappa per nome spot e ricerca geografica manuale tramite Open-Meteo GeoNames.

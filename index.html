@@ -18,6 +18,7 @@
   <script defer src="media.js"></script>
   <script defer src="media-ui.js"></script>
   <script defer src="note-ui.js"></script>
+  <script defer src="spot-weather.js"></script>
   <script defer src="app.js"></script>
   <script defer src="pwa.js"></script>
 </head>
@@ -56,7 +57,53 @@
     <div id="media-preview" hidden></div>
     <div id="media-list"></div>
   </dialog>
+  <dialog id="spot-weather-dialog" aria-labelledby="spot-weather-title">
+    <form id="spot-weather-form" novalidate>
+      <h2 id="spot-weather-title">Punti meteo-marini</h2>
+      <p class="spot-weather-name" id="spot-weather-name"></p>
+      <div class="spot-place-search">
+        <label for="spot-place-query">Cerca località</label>
+        <div class="spot-place-row"><input id="spot-place-query" placeholder="Località, regione o paese" maxlength="120" autocomplete="off"><button type="button" class="small" id="spot-place-search">Cerca</button></div>
+        <p id="spot-place-status" class="helper" role="status"></p>
+        <select id="spot-place-results" aria-label="Località trovate" hidden></select>
+        <p class="spot-geocoding-credit">Ricerca: <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></p>
+      </div>
+      <div class="point-switch">
+        <button type="button" class="point-select wind" id="select-wind-point" aria-pressed="true"><span class="point-dot wind"></span> Punto vento</button>
+        <button type="button" class="point-select waves" id="select-waves-point" aria-pressed="false"><span class="point-dot waves"></span> Punto onde</button>
+      </div>
+      <p class="helper" id="spot-map-hint">Tocca la mappa per impostare il punto vento.</p>
+      <div id="spot-map" aria-label="Mappa per scegliere le coordinate"></div>
+      <p id="spot-map-message" class="helper" role="status" hidden></p>
+      <div class="point-actions"><button type="button" class="text-button" id="center-spot-map">Centra sui punti</button><button type="button" class="text-button" id="center-spot-locality">Centra sulla località</button></div>
+      <fieldset class="weather-point">
+        <legend><span class="point-dot wind"></span> Vento</legend>
+        <div class="form-grid">
+          <div class="field"><label for="wind-lat">Latitudine</label><input id="wind-lat" inputmode="decimal" placeholder="43.000000" autocomplete="off"></div>
+          <div class="field"><label for="wind-lon">Longitudine</label><input id="wind-lon" inputmode="decimal" placeholder="10.000000" autocomplete="off"></div>
+          <div class="field full"><label for="wind-model">Modello</label><select id="wind-model"></select></div>
+        </div>
+        <button type="button" class="text-button" id="clear-wind-point">Rimuovi punto</button>
+      </fieldset>
+      <fieldset class="weather-point">
+        <legend><span class="point-dot waves"></span> Onde</legend>
+        <div class="form-grid">
+          <div class="field"><label for="waves-lat">Latitudine</label><input id="waves-lat" inputmode="decimal" placeholder="43.000000" autocomplete="off"></div>
+          <div class="field"><label for="waves-lon">Longitudine</label><input id="waves-lon" inputmode="decimal" placeholder="10.000000" autocomplete="off"></div>
+          <div class="field full"><label for="waves-model">Modello</label><select id="waves-model"></select></div>
+        </div>
+        <div class="point-actions"><button type="button" class="text-button" id="copy-wind-point">Copia punto vento</button><button type="button" class="text-button" id="clear-waves-point">Rimuovi punto</button></div>
+        <p class="helper">Facoltativo: per flatwater puoi lasciare vuote entrambe le coordinate.</p>
+      </fieldset>
+      <div class="field"><label for="spot-timezone">Fuso orario dello spot (IANA)</label><input id="spot-timezone" list="spot-timezones" placeholder="Europe/Rome" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <datalist id="spot-timezones"><option value="Europe/Rome"><option value="Europe/Paris"><option value="Europe/Madrid"><option value="Europe/Lisbon"><option value="Europe/Athens"><option value="Atlantic/Canary"><option value="Atlantic/Cape_Verde"><option value="Africa/Casablanca"><option value="Africa/Johannesburg"><option value="Asia/Muscat"><option value="Pacific/Honolulu"><option value="Australia/Perth"><option value="America/Los_Angeles"><option value="UTC"></datalist>
+      </div>
+      <p class="helper">Orari delle sessioni nell'ora locale dello spot. Puoi digitare qualsiasi fuso IANA valido.</p>
+      <p id="spot-weather-error" class="error" role="alert"></p>
+      <div class="form-actions"><button id="spot-weather-cancel" class="secondary" type="button">Annulla</button><button class="primary" type="submit">Salva punti</button></div>
+    </form>
+  </dialog>
   <div id="toast" role="status" hidden></div>
-  <footer>Windsurf Logbook · v0.7.1</footer>
+  <footer>Windsurf Logbook · v0.8.1.1</footer>
 </body>
 </html>

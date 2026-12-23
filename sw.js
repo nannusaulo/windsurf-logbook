@@ -1,11 +1,11 @@
 /* Windsurf Logbook – cache del solo frontend, non dei dati o delle API. */
-const VERSION = "0.7.1";
+const VERSION = "0.8.1.1";
 const ROOT = self.registration.scope;
 const PREFIX = "windsurf-logbook:" + ROOT + ":";
 const CACHE = PREFIX + VERSION;
 const files = [
   "./", "index.html", "style.css", "app.js", "database.js",
-  "cloud-config.js", "cloud.js", "media.js", "media-ui.js", "note-ui.js", "pwa.js", "manifest.json",
+  "cloud-config.js", "cloud.js", "media.js", "media-ui.js", "note-ui.js", "spot-weather.js", "pwa.js", "manifest.json",
   "assets/icon-180.png", "assets/icon-192.png", "assets/icon-512.png",
   "data/sample-data.json"
 ];

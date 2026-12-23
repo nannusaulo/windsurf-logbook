@@ -1,4 +1,13 @@
 # Changelog
+## 0.8.1.1 — 2026-12-23
+- Ricerca del nome dello spot all’apertura della mappa senza punti già configurati.
+- Inquadratura a zoom moderato, scelta fra omonimi e ricerca manuale del comune vicino.
+- Nessuna assegnazione automatica delle coordinate meteo (o del fuso).
+## 0.8.1 — 2026-12-23
+- Mappa Leaflet/OpenStreetMap per configurare punti vento e onde per ogni spot.
+- Coordinate WGS84 anche manuali, fuso IANA, modelli selezionabili (default ECMWF 9 km).
+- Persistenza in timezone e weather_config già previsti nello schema; nessuna migrazione o richiesta meteo.
+- Cache PWA v0.8.1.
 ## 0.7.1 — 2026-12-23
 - Revisione commenti via GroqCloud (GPT-OSS 20B), compatibile con piano gratuito.
 - Chiave GROQ_API_KEY solo lato server, messaggi specifici per quota o chiave non valida.

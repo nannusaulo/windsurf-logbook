@@ -151,3 +151,42 @@ body{background:var(--bg)}
 .note-proposal-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .note-proposal-actions .primary{font-size:13px;padding:9px 10px}
 .note-panel #note-status.error{color:#af2f2f}
+
+/* v0.8.1 — selezione di punti meteo-marini */
+.catalog-name{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.catalog-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.spot-weather-state{font-size:11px;color:var(--muted)}
+.spot-map-button{color:var(--accent);border-color:#b9ded7;background:#f0faf7}
+#spot-weather-dialog{width:min(650px,calc(100% - 24px));max-width:100%;max-height:90vh;max-height:calc(100dvh - 24px);margin:auto;border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:white;color:var(--ink);box-shadow:0 12px 50px #123c4340;overflow:auto}
+#spot-weather-dialog::backdrop{background:#123c4370}
+#spot-weather-dialog h2{margin:0;font-size:21px}
+.spot-weather-name{margin:2px 0 12px;color:var(--muted);font-weight:650;overflow-wrap:anywhere}
+.point-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.point-select{border:1px solid var(--line);background:white;padding:10px 6px;border-radius:8px;font-size:14px;font-weight:650;color:var(--ink);display:flex;justify-content:center;align-items:center;gap:6px}
+.point-select.wind.selected{border-color:#087b72;background:#e1f3ef;color:#087b72}
+.point-select.waves.selected{border-color:#205abd;background:#eaf1ff;color:#205abd}
+.point-dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;flex-shrink:0}
+.point-dot.wind{background:#087b72}.point-dot.waves{border:2px solid #205abd;background:#dce7ff}
+#spot-map{height:310px;min-height:180px;background:#d9e7ea;border:1px solid var(--line);border-radius:10px;margin-top:8px;isolation:isolate;z-index:0}
+#spot-map.leaflet-container{cursor:crosshair}
+.weather-point{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.weather-point legend{padding:0 5px;font-weight:650;font-size:14px}
+.weather-point .form-grid{gap:9px}
+.weather-point .text-button{margin-top:5px}
+.point-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#spot-weather-dialog #spot-weather-error:empty{display:none}
+#spot-weather-dialog .form-actions{margin-top:15px}
+#spot-weather-dialog button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){#spot-weather-dialog{padding:12px}#spot-map{height:245px}.catalog-actions .small{padding:7px 8px}.weather-point{padding:10px}}
+
+/* v0.8.1.1: ricerca di località senza geolocalizzazione */
+.spot-place-search{display:grid;gap:5px;margin:0 0 12px}
+.spot-place-search label{font-size:13px;font-weight:650}
+.spot-place-row{display:flex;gap:6px;align-items:stretch}
+.spot-place-row input{flex:1;min-width:0}
+.spot-place-row button{min-width:66px;color:var(--accent)}
+#spot-place-status{margin:0;overflow-wrap:anywhere}
+#spot-place-status:empty{display:none}
+#spot-place-results{font-size:14px}
+.spot-geocoding-credit{margin:0;font-size:10px;color:var(--muted)}
+.spot-geocoding-credit a{color:inherit}
